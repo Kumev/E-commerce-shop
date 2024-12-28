@@ -17,7 +17,6 @@ export default function NewProductPage() {
     setSuccess(false);
 
     try {
-      // Prepare POST body
       const response = await fetch("/api/admin/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -32,15 +31,14 @@ export default function NewProductPage() {
       if (!response.ok) {
         throw new Error("Failed to create product");
       }
-      // Clear fields / show success
       setTitle("");
       setDescription("");
       setPrice("0");
       setImageUrl("");
       setDownloadLink("");
       setSuccess(true);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError((err as Error).message);
     }
   }
 
@@ -54,7 +52,6 @@ export default function NewProductPage() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Title Field */}
         <div>
           <label className="block mb-1 font-semibold">Product Title</label>
           <input
@@ -64,18 +61,15 @@ export default function NewProductPage() {
             required
           />
         </div>
-
-        {/* Description Field */}
         <div>
           <label className="block mb-1 font-semibold">Description</label>
           <textarea
             className="border p-2 w-full text-black"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+            required
           />
         </div>
-
-        {/* Price Field */}
         <div>
           <label className="block mb-1 font-semibold">Price</label>
           <input
@@ -88,39 +82,25 @@ export default function NewProductPage() {
             required
           />
         </div>
-
-        {/* Image URL Field */}
         <div>
           <label className="block mb-1 font-semibold">Image URL</label>
           <input
             className="border p-2 w-full text-black"
             type="text"
-            placeholder="https://res.cloudinary.com/yourcloud/image/upload/..."
             value={imageUrl}
             onChange={(e) => setImageUrl(e.target.value)}
+            placeholder="https://res.cloudinary.com/yourcloud/image/upload/..."
           />
-          <p className="text-sm text-gray-500">
-            Paste a Cloudinary URL or other image link.
-          </p>
         </div>
-
-        {/* Download Link Field */}
         <div>
           <label className="block mb-1 font-semibold">Download Link</label>
           <input
             className="border p-2 w-full text-black"
             type="text"
-            placeholder="https://example.com/digital-file.zip"
             value={downloadLink}
             onChange={(e) => setDownloadLink(e.target.value)}
           />
-          <p className="text-sm text-gray-500">
-            This link is only shown to the user after checkout if it’s a digital
-            product.
-          </p>
         </div>
-
-        {/* Submit */}
         <button
           type="submit"
           className="px-4 py-2 bg-blue-500 text-white rounded"

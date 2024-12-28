@@ -96,7 +96,7 @@ export default function HomePage() {
               height={50}
               className="object-contain"
             />
-            <span className="text-xl font-bold text-black">My E-Commerce Store</span>
+            <span className="text-xl font-bold text-black">Book Store</span>
           </div>
           {/* Right side: Cart, Wishlist, Account */}
           <div className="flex items-center space-x-4">
@@ -142,7 +142,7 @@ export default function HomePage() {
               {collections.map((collection) => (
                 <div key={collection._id} className="p-4 border rounded">
                   <h4 className="text-xl font-semibold">{collection.name}</h4>
-                  <p>{collection.description}</p>
+                  <p className="text-gray-600">{collection.description}</p>
                 </div>
               ))}
             </div>
@@ -160,7 +160,7 @@ export default function HomePage() {
                 <div key={product._id} className="p-4 border rounded flex flex-col">
                   {product.imageUrl ? (
                     <img
-                      src={product.imageUrl}
+                      src={product.imageUrls}
                       alt={product.title}
                       className="object-cover w-full h-48 mb-2"
                     />
@@ -171,6 +171,9 @@ export default function HomePage() {
                   )}
                   <h4 className="text-lg font-medium">{product.title}</h4>
                   <p className="font-bold mb-2">${product.price}</p>
+                  <button className="bg-blue-500 text-white py-1 px-2 rounded hover:bg-blue-600">
+                    Add to Cart
+                  </button>
                 </div>
               ))}
             </div>
@@ -181,8 +184,7 @@ export default function HomePage() {
       {/* FOOTER */}
       <footer className="bg-gray-100 py-4">
         <div className="container mx-auto px-4 flex justify-between">
-          <p className="text-gray-600">© {new Date().getFullYear()} My E-Commerce Store</p>
-
+          <p className="text-gray-600">© {new Date().getFullYear()} Book Store</p>
           {isAdmin && (
             <Link href="/admin">
               <span className="underline text-blue-600 cursor-pointer">Go to Admin Panel</span>

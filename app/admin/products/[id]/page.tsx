@@ -1,51 +1,60 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 
-export default function EditProductPage({ params }: { params: { id: string } }) {
-  const [product, setProduct] = useState<any>(null);
+interface Product {
+  _id: string;
+  title: string;
+  description: string;
+  price: number;
+  imageUrl?: string;
+}
+
+export default function EditProductPage() {
+  const { id } = useParams(); // Extract ID from route params dynamically
+  const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [price, setPrice] = useState<number | string>("");
+  const [price, setPrice] = useState<number>(0);
+  const [imageUrl, setImageUrl] = useState<string>("");
   const router = useRouter();
 
   useEffect(() => {
+    if (!id) return; // Prevent fetching if ID is missing
+
     (async () => {
       try {
-        const res = await fetch(`/api/admin/products/${params.id}`);
-        if (!res.ok) {
-          throw new Error("Failed to fetch product");
-        }
-        const data = await res.json();
+        const res = await fetch(`/api/admin/products/${id}`);
+        if (!res.ok) throw new Error("Failed to fetch product");
+        const data: Product = await res.json();
         setProduct(data);
         setTitle(data.title);
         setDescription(data.description);
         setPrice(data.price);
-      } catch (err: any) {
-        setError(err.message);
+        setImageUrl(data.imageUrl || "");
+      } catch (err: unknown) {
+        if (err instanceof Error) setError(err.message);
       } finally {
         setLoading(false);
       }
     })();
-  }, [params.id]);
+  }, [id]);
 
   async function handleUpdate(e: React.FormEvent) {
     e.preventDefault();
     try {
-      const res = await fetch(`/api/admin/products/${params.id}`, {
+      const res = await fetch(`/api/admin/products/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, description, price }),
+        body: JSON.stringify({ title, description, price, imageUrl }),
       });
-      if (!res.ok) {
-        throw new Error("Failed to update product");
-      }
+      if (!res.ok) throw new Error("Failed to update product");
       router.push("/admin/products");
-    } catch (err: any) {
-      alert(`Error: ${err.message}`);
+    } catch (err: unknown) {
+      if (err instanceof Error) alert(`Error: ${err.message}`);
     }
   }
 
@@ -80,10 +89,22 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
           <input
             type="number"
             value={price}
-            onChange={(e) => setPrice(e.target.value)}
+            onChange={(e) => setPrice(Number(e.target.value))}
             className="w-full border p-2"
             required
           />
+        </div>
+        <div>
+          <label className="block font-semibold">Image URL</label>
+          <input
+            type="text"
+            value={imageUrl}
+            onChange={(e) => setImageUrl(e.target.value)}
+            className="w-full border p-2"
+          />
+          <p className="text-sm text-gray-500">
+            Paste a Cloudinary URL or other image link.
+          </p>
         </div>
         <button type="submit" className="px-4 py-2 bg-blue-500 text-white rounded">
           Save Changes

@@ -1,11 +1,14 @@
-// app/admin/analytics/page.tsx
 'use client';
 
 import { Bar } from 'react-chartjs-2';
 import { useEffect, useState } from 'react';
 
+interface Order {
+  createdAt: string; // Ensure this matches your actual backend response structure
+}
+
 export default function AnalyticsPage() {
-  const [orders, setOrders] = useState([]);
+  const [orders, setOrders] = useState<Order[]>([]);
 
   useEffect(() => {
     fetch('/api/orders')
@@ -15,7 +18,7 @@ export default function AnalyticsPage() {
   }, []);
 
   // Example: count orders per day
-  const ordersByDay = orders.reduce((acc: any, order: any) => {
+  const ordersByDay = orders.reduce<Record<string, number>>((acc, order) => {
     const date = new Date(order.createdAt).toLocaleDateString();
     acc[date] = acc[date] ? acc[date] + 1 : 1;
     return acc;

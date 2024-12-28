@@ -1,11 +1,19 @@
-// app/sign-in/[[...index]]/page.tsx
 "use client";
 
 import { SignIn } from "@clerk/nextjs";
 
 export default function Page() {
   return (
-    <div style={{ padding: "2rem" }}>
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        height: "100vh", // Full viewport height
+        backgroundColor: "#000000", // Optional background color
+        padding: "2rem",
+      }}
+    >
       <SignIn 
         path="/sign-in" 
         routing="path" 

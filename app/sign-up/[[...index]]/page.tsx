@@ -1,6 +1,24 @@
-// app/sign-up/[[...index]]/page.tsx
-import { SignUp } from '@clerk/nextjs';
+"use client";
+
+import { SignUp } from "@clerk/nextjs";
 
 export default function Page() {
-  return <SignUp path="/sign-up" routing="path" signInUrl="/sign-in" />;
+  return (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        height: "100vh", // Full viewport height
+        backgroundColor: "#000000", // Optional background color
+        padding: "2rem",
+      }}
+    >
+      <SignUp 
+        path="/sign-up" 
+        routing="path" 
+        signInUrl="/sign-in" 
+      />
+    </div>
+  );
 }

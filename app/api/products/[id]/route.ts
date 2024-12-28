@@ -1,40 +1,61 @@
-// app/api/products/[id]/route.ts
-import { NextRequest, NextResponse } from 'next/server';
-import Product from '@/models/Product';
-import { connectToDatabase } from '@/lib/db';
+import { NextRequest, NextResponse } from "next/server";
+import { connectToDatabase } from "@/lib/db";
+import Product from "@/models/Product";
 
-export async function GET(req: NextRequest, { params }: any) {
+/**
+ * GET: Fetch product details (Public)
+ */
+export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   try {
     await connectToDatabase();
     const product = await Product.findById(params.id);
     if (!product) {
-      return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
     return NextResponse.json(product);
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
 
-export async function PUT(req: NextRequest, { params }: any) {
+/**
+ * PUT: Update product details (Admin)
+ */
+export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   try {
     await connectToDatabase();
-    const data = await req.json();
-    const updatedProduct = await Product.findByIdAndUpdate(params.id, data, {
+    const body = await req.json();
+
+    const updatedProduct = await Product.findByIdAndUpdate(params.id, body, {
       new: true,
+      runValidators: true,
     });
+
+    if (!updatedProduct) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
     return NextResponse.json(updatedProduct);
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
 
-export async function DELETE(req: NextRequest, { params }: any) {
+/**
+ * DELETE: Remove product from database (Admin)
+ */
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
   try {
     await connectToDatabase();
+
     const deletedProduct = await Product.findByIdAndDelete(params.id);
-    return NextResponse.json(deletedProduct);
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+
+    if (!deletedProduct) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ message: "Product deleted successfully" });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
