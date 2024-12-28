@@ -6,13 +6,13 @@ import Product from "@/models/Product";
 import { ADMIN_EMAILS } from "@/lib/constants";
 
 /**
- * GET /api/admin/products
- * Admin: List all products
+ * GET /api/products
+ * Public: Fetch all products
  */
 export async function GET() {
   try {
     await connectToDatabase();
-    const products = await Product.find().populate("collectionIds"); // Populate collections if needed
+    const products = await Product.find().populate("collectionIds");
     return NextResponse.json(products);
   } catch (error: any) {
     console.error("Error fetching products:", error);
@@ -21,21 +21,18 @@ export async function GET() {
 }
 
 /**
- * POST /api/admin/products
+ * POST /api/products
  * Admin: Create a new product
  */
 export async function POST(req: NextRequest) {
   const { userId } = await auth();
 
-  // Check if user is authenticated
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
     const user = await clerkClient.users.getUser(userId);
-
-    // Check if the user has admin privileges
     if (
       !user.primaryEmailAddress ||
       !ADMIN_EMAILS.includes(user.primaryEmailAddress.emailAddress)
@@ -44,8 +41,6 @@ export async function POST(req: NextRequest) {
     }
 
     await connectToDatabase();
-
-    // Parse and validate incoming data
     const { title, description, price, downloadLink, imageUrl, collectionIds } = await req.json();
 
     if (!title || !price || !imageUrl) {
@@ -55,7 +50,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Create a new product
     const newProduct = await Product.create({
       title,
       description,
